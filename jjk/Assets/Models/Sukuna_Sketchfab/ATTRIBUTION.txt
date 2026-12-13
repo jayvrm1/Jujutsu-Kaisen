@@ -1,0 +1,6 @@
+Model: Ryomen Sukuna from Jujutsu Kaisen
+Creator: Yukio
+Source: https://sketchfab.com/3d-models/ryomen-sukuna-from-jujutsu-kaisen-8a08d381bbcf43688641928c31f7a7c9
+License: Creative Commons Attribution 4.0 International (CC BY 4.0)
+This credit file is included to preserve the attribution requirement.
+Downloaded by the project owner for local Unity use.
