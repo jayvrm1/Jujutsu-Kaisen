@@ -1,0 +1,121 @@
+# Generated from the supplied texture set for Unity OBJ import.
+newmtl MI_CP_020_00_Hair
+Ka 1.000 1.000 1.000
+Kd 1.000 1.000 1.000
+Ks 0.000 0.000 0.000
+d 1.0
+illum 2
+map_Kd T_CP_020_00_Hair_C.png
+
+newmtl MI_CP_020_00_Face
+Ka 1.000 1.000 1.000
+Kd 1.000 1.000 1.000
+Ks 0.000 0.000 0.000
+d 1.0
+illum 2
+map_Kd T_CP_020_00_Face_C.png
+
+newmtl MI_CP_020_00_Eyes
+Ka 1.000 1.000 1.000
+Kd 1.000 1.000 1.000
+Ks 0.000 0.000 0.000
+d 1.0
+illum 2
+map_Kd T_CP_020_00_Eyes_C.png
+
+newmtl MI_CP_020_00_Iris
+Ka 1.000 1.000 1.000
+Kd 1.000 1.000 1.000
+Ks 0.000 0.000 0.000
+d 1.0
+illum 2
+map_Kd T_CP_020_00_Eyes_C.png
+
+newmtl MI_CP_020_00_ClothesC
+Ka 1.000 1.000 1.000
+Kd 1.000 1.000 1.000
+Ks 0.000 0.000 0.000
+d 1.0
+illum 2
+map_Kd T_CP_020_00_Body_C.png
+
+newmtl MI_CP_020_00_ClothesB
+Ka 1.000 1.000 1.000
+Kd 1.000 1.000 1.000
+Ks 0.000 0.000 0.000
+d 1.0
+illum 2
+map_Kd T_CP_020_00_Body_C.png
+
+newmtl MI_CP_020_00_ClothesA
+Ka 1.000 1.000 1.000
+Kd 1.000 1.000 1.000
+Ks 0.000 0.000 0.000
+d 1.0
+illum 2
+map_Kd T_CP_020_00_Body_C.png
+
+newmtl MI_CP_020_00_Skin
+Ka 1.000 1.000 1.000
+Kd 1.000 1.000 1.000
+Ks 0.000 0.000 0.000
+d 1.0
+illum 2
+map_Kd T_CP_020_00_Body_C.png
+
+newmtl MI_CP_020_00_Leg
+Ka 1.000 1.000 1.000
+Kd 1.000 1.000 1.000
+Ks 0.000 0.000 0.000
+d 1.0
+illum 2
+map_Kd T_CP_020_00_Body_C.png
+
+newmtl MI_CP_020_00_ShoesB
+Ka 1.000 1.000 1.000
+Kd 1.000 1.000 1.000
+Ks 0.000 0.000 0.000
+d 1.0
+illum 2
+map_Kd T_CP_020_00_Body_C.png
+
+newmtl MI_CP_020_00_ShoesA
+Ka 1.000 1.000 1.000
+Kd 1.000 1.000 1.000
+Ks 0.000 0.000 0.000
+d 1.0
+illum 2
+map_Kd T_CP_020_00_Body_C.png
+
+newmtl MI_CP_020_00_Outline
+Ka 1.000 1.000 1.000
+Kd 1.000 1.000 1.000
+Ks 0.000 0.000 0.000
+d 1.0
+illum 2
+map_Kd T_CP_020_00_Body_C.png
+
+newmtl MI_CP_020_00_Decal
+Ka 1.000 1.000 1.000
+Kd 1.000 1.000 1.000
+Ks 0.000 0.000 0.000
+d 1.0
+illum 2
+map_Kd T_CP_020_00_Body_C.png
+
+newmtl MI_CP_020_00_Toonline
+Ka 1.000 1.000 1.000
+Kd 1.000 1.000 1.000
+Ks 0.000 0.000 0.000
+d 1.0
+illum 2
+map_Kd T_CP_020_00_Body_C.png
+
+newmtl MI_CP_020_00_DecayDecal
+Ka 1.000 1.000 1.000
+Kd 1.000 1.000 1.000
+Ks 0.000 0.000 0.000
+d 1.0
+illum 2
+map_Kd T_CP_020_00_Body_C.png
+

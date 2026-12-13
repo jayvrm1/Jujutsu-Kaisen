@@ -2,4 +2,21 @@
 [Ll]ibrary/
 [Tt]emp/
 [Oo]bj/
-[ Bb]uild/
+[Bb]uild/
+[Bb]uilds/
+[Ll]ogs/
+[Mm]emoryCaptures/
+[Uu]serSettings/
+
+# Local project backups
+**/ProjectBackups/
+
+# Unity-generated IDE project files
+*.csproj
+*.sln
+*.slnx
+.vs/
+
+# Operating system files
+.DS_Store
+Thumbs.db
