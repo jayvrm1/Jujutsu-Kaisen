@@ -761,3 +761,15 @@ public class GameSetup : MonoBehaviour
         RenderSettings.fogEndDistance = 400f;
     }
 }
+
+
+
+
+
+
+
+
+
+
+
+

@@ -12,6 +12,7 @@ public class PlayerController : MonoBehaviour
     public float jumpHeight = 2.5f;
 
     [Header("Flutuação (Infinito do Gojo)")]
+    [SerializeField] private bool allowFloat = true;
     public float floatSpeed = 6f;
     public float floatSprintSpeed = 14f;
     public float floatVerticalSpeed = 5f;
@@ -45,12 +46,63 @@ public class PlayerController : MonoBehaviour
     private static readonly int AnimSpeed = Animator.StringToHash("Speed");
     private static readonly int AnimGrounded = Animator.StringToHash("Grounded");
     private static readonly int AnimJump = Animator.StringToHash("Jump");
+    private static readonly int AnimJumpLower = Animator.StringToHash("jump");
     private static readonly int AnimTurnDirection = Animator.StringToHash("TurnDirection");
+    private static readonly int AnimIsWalking = Animator.StringToHash("IsWalking");
+    private static readonly int AnimIsRunning = Animator.StringToHash("IsRunning");
+
+    private bool _hasSpeed;
+    private bool _hasGrounded;
+    private bool _hasJump;
+    private bool _hasJumpLower;
+    private bool _hasTurnDirection;
+    private bool _hasIsWalking;
+    private bool _hasIsRunning;
+    private readonly RaycastHit[] _groundHits = new RaycastHit[8];
+
+    public bool AllowFloat { get => allowFloat; set => allowFloat = value; }
 
     void Awake()
     {
         _cc = GetComponent<CharacterController>();
         _animator = GetComponentInChildren<Animator>();
+        if (_animator != null) _animator.applyRootMotion = false;
+        CacheAnimatorParams();
+    }
+
+    void OnEnable()
+    {
+        if (_animator != null) _animator.applyRootMotion = false;
+    }
+
+    private void CacheAnimatorParams()
+    {
+        if (_animator == null) return;
+        foreach (var p in _animator.parameters)
+        {
+            if (p.nameHash == AnimSpeed) _hasSpeed = true;
+            else if (p.nameHash == AnimGrounded) _hasGrounded = true;
+            else if (p.nameHash == AnimJump) _hasJump = true;
+            else if (p.nameHash == AnimJumpLower) _hasJumpLower = true;
+            else if (p.nameHash == AnimTurnDirection) _hasTurnDirection = true;
+            else if (p.nameHash == AnimIsWalking) _hasIsWalking = true;
+            else if (p.nameHash == AnimIsRunning) _hasIsRunning = true;
+        }
+    }
+
+    void OnDisable()
+    {
+        _moveInput = Vector2.zero;
+        _runInput = false;
+        _jumpInput = false;
+        _currentSpeed = 0f;
+        _isFloating = false;
+        if (_animator != null)
+        {
+            if (_hasSpeed) _animator.SetFloat(AnimSpeed, 0f);
+            if (_hasIsWalking) _animator.SetBool(AnimIsWalking, false);
+            if (_hasIsRunning) _animator.SetBool(AnimIsRunning, false);
+        }
     }
 
     void Start()
@@ -62,6 +114,7 @@ public class PlayerController : MonoBehaviour
 
     void Update()
     {
+        if (CutsceneManager.IsCutsceneActive) return;
         HandleFloatToggle();
 
         if (_isFloating)
@@ -102,6 +155,7 @@ public class PlayerController : MonoBehaviour
 
     private void HandleFloatToggle()
     {
+        if (!allowFloat) return;
         // F para ativar/desativar flutuação
         if (Keyboard.current != null && Keyboard.current.fKey.wasPressedThisFrame)
         {
@@ -166,7 +220,18 @@ public class PlayerController : MonoBehaviour
 
         moveDir.y = _floatLerpY + hover;
 
-        _cc.Move(moveDir * Time.deltaTime);
+        Vector3 floatDelta = moveDir * Time.deltaTime;
+        if (ArenaBoundary.Instance != null)
+        {
+            floatDelta = ArenaBoundary.Instance.ClampDelta(transform.position, floatDelta);
+        }
+        _cc.Move(floatDelta);
+        if (ArenaBoundary.Instance != null && !ArenaBoundary.Instance.IsInside(transform.position))
+        {
+            Vector3 fix = ArenaBoundary.Instance.ClampPosition(transform.position) - transform.position;
+            fix.y = 0f;
+            if (fix.sqrMagnitude > 0.00001f) _cc.Move(fix);
+        }
     }
 
     // =========================================================
@@ -175,8 +240,21 @@ public class PlayerController : MonoBehaviour
 
     private void CheckGround()
     {
-        Vector3 checkPos = transform.position + Vector3.down * groundCheckOffset;
-        _isGrounded = Physics.CheckSphere(checkPos, groundCheckRadius, groundLayer, QueryTriggerInteraction.Ignore);
+        _isGrounded = _cc != null && _cc.isGrounded;
+        if (!_isGrounded)
+        {
+            Vector3 origin = transform.position + Vector3.up * 0.25f;
+            int count = Physics.SphereCastNonAlloc(origin, groundCheckRadius, Vector3.down, _groundHits, 0.25f + groundCheckOffset, groundLayer, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < count; i++)
+            {
+                Collider col = _groundHits[i].collider;
+                if (col != null && col.transform != transform && !col.transform.IsChildOf(transform))
+                {
+                    _isGrounded = true;
+                    break;
+                }
+            }
+        }
 
         if (_isGrounded && _velocity.y < 0f)
             _velocity.y = -6f;
@@ -212,8 +290,18 @@ public class PlayerController : MonoBehaviour
         // Move
         float targetSpeed = _runInput ? runSpeed : walkSpeed;
         _currentSpeed = Mathf.Lerp(_currentSpeed, targetSpeed, Time.deltaTime * 10f);
-        Vector3 move = inputDir * _currentSpeed + _velocity;
-        _cc.Move(move * Time.deltaTime);
+        Vector3 move = (inputDir * _currentSpeed + _velocity) * Time.deltaTime;
+        if (ArenaBoundary.Instance != null)
+        {
+            move = ArenaBoundary.Instance.ClampDelta(transform.position, move);
+        }
+        _cc.Move(move);
+        if (ArenaBoundary.Instance != null && !ArenaBoundary.Instance.IsInside(transform.position))
+        {
+            Vector3 fix = ArenaBoundary.Instance.ClampPosition(transform.position) - transform.position;
+            fix.y = 0f;
+            if (fix.sqrMagnitude > 0.00001f) _cc.Move(fix);
+        }
     }
 
     private void HandleGravityAndJump()
@@ -223,7 +311,8 @@ public class PlayerController : MonoBehaviour
             _velocity.y = Mathf.Sqrt(jumpHeight * -2f * gravity);
             _jumpInput = false;
             _isJumping = true;
-            _animator?.CrossFadeInFixedTime("Jump", 0.05f);
+            if (_hasJump) _animator?.CrossFadeInFixedTime("Jump", 0.05f);
+            else if (_hasJumpLower) _animator?.SetTrigger(AnimJumpLower);
         }
 
         if (_isJumping && _isGrounded && _velocity.y <= 0f)
@@ -245,31 +334,40 @@ public class PlayerController : MonoBehaviour
         if (_isFloating)
         {
             // Flutuando: sempre idle, sem animação de andar/correr
-            _animator.SetFloat(AnimSpeed, 0f, 0.2f, Time.deltaTime);
-            _animator.SetBool(AnimGrounded, true);
+            if (_hasSpeed) _animator.SetFloat(AnimSpeed, 0f, 0.2f, Time.deltaTime);
+            if (_hasGrounded) _animator.SetBool(AnimGrounded, true);
             return;
         }
         else
         {
-            _animator.SetFloat(AnimSpeed, normalizedSpeed, animationSmoothing, Time.deltaTime);
-            _animator.SetBool(AnimGrounded, _isGrounded);
+            if (_hasSpeed) _animator.SetFloat(AnimSpeed, normalizedSpeed, animationSmoothing, Time.deltaTime);
+            if (_hasGrounded) _animator.SetBool(AnimGrounded, _isGrounded);
+            if (_hasIsWalking || _hasIsRunning)
+            {
+                bool isMoving = _currentSpeed > 0.35f;
+                if (_hasIsWalking) _animator.SetBool(AnimIsWalking, isMoving && !_runInput);
+                if (_hasIsRunning) _animator.SetBool(AnimIsRunning, isMoving && _runInput);
+            }
         }
 
         // Direção de curva
-        float turnDir = 0f;
-        if (_moveInput.sqrMagnitude > 0.01f)
+        if (_hasTurnDirection)
         {
-            Vector3 inputDir = new Vector3(_moveInput.x, 0f, _moveInput.y).normalized;
-            if (_cameraTransform != null)
+            float turnDir = 0f;
+            if (_moveInput.sqrMagnitude > 0.01f)
             {
-                Vector3 camFwd = _cameraTransform.forward;
-                Vector3 camRight = _cameraTransform.right;
-                camFwd.y = 0f; camRight.y = 0f;
-                camFwd.Normalize(); camRight.Normalize();
-                inputDir = camFwd * inputDir.z + camRight * inputDir.x;
+                Vector3 inputDir = new Vector3(_moveInput.x, 0f, _moveInput.y).normalized;
+                if (_cameraTransform != null)
+                {
+                    Vector3 camFwd = _cameraTransform.forward;
+                    Vector3 camRight = _cameraTransform.right;
+                    camFwd.y = 0f; camRight.y = 0f;
+                    camFwd.Normalize(); camRight.Normalize();
+                    inputDir = camFwd * inputDir.z + camRight * inputDir.x;
+                }
+                turnDir = Vector3.SignedAngle(transform.forward, inputDir, Vector3.up) / 180f;
             }
-            turnDir = Vector3.SignedAngle(transform.forward, inputDir, Vector3.up) / 180f;
+            _animator.SetFloat(AnimTurnDirection, turnDir, 0.1f, Time.deltaTime);
         }
-        _animator.SetFloat(AnimTurnDirection, turnDir, 0.1f, Time.deltaTime);
     }
 }

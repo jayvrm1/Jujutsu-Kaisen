@@ -6,8 +6,14 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scenes/SampleScene.unity
-    guid: 99c9720ab356a0642a771bea13969a05
+    path: Assets/Scenes/MainMenu.unity
+    guid: b27537aae9fc6d2499b1960e97f72296
+  - enabled: 1
+    path: Assets/Scenes/CharacterSelect.unity
+    guid: 6dee6533085706d41ad2089476d6dd25
+  - enabled: 1
+    path: Assets/Scenes/BattleArena.unity
+    guid: 1357c042f4f810e41821edab7426f88f
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

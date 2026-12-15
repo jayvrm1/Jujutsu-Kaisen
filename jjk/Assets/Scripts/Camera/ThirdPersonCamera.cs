@@ -31,21 +31,121 @@ public class ThirdPersonCamera : MonoBehaviour
     private float _pitch = 15f;
     private float _currentDistance;
     private Vector3 _smoothVelocity;
+    private float _shakeIntensity;
+    private float _shakeTimeRemaining;
+    private float _shakeDuration;
+
+    private float _cinematicDistOffset;
+    private float _cinematicHeightDelta;
+    private float _cinematicTimeRemaining;
+    private float _cinematicDuration;
+
+    private bool _hasOverride;
+    private Vector3 _overridePos;
+    private Vector3 _overrideLookAt;
+    private bool _yawInitialized;
+
+    public void SetTarget(Transform newTarget, bool snapBehind = true)
+    {
+        target = newTarget;
+        if (_currentDistance <= 0.1f) _currentDistance = defaultDistance;
+        if (target != null)
+        {
+            Vector3 fwd = target.forward;
+            fwd.y = 0f;
+            if (fwd.sqrMagnitude > 0.001f)
+            {
+                _yaw = Mathf.Atan2(fwd.x, fwd.z) * Mathf.Rad2Deg;
+                _yawInitialized = true;
+            }
+            _pitch = Mathf.Clamp(15f, minPitch, maxPitch);
+            _smoothVelocity = Vector3.zero;
+            if (snapBehind && !_hasOverride)
+            {
+                SnapBehindTarget();
+            }
+        }
+    }
+
+    public void SnapBehindTarget()
+    {
+        if (target == null) return;
+        if (_currentDistance <= 0.1f) _currentDistance = defaultDistance;
+        Quaternion rotation = Quaternion.Euler(_pitch, _yaw, 0f);
+        Vector3 focusPoint = target.position + Vector3.up * heightOffset;
+        Vector3 finalPos = focusPoint - rotation * Vector3.forward * _currentDistance;
+        transform.position = finalPos;
+        transform.LookAt(focusPoint);
+        _smoothVelocity = Vector3.zero;
+    }
+
+    public void SetCinematicOverride(Vector3 worldPos, Vector3 lookAtTarget)
+    {
+        _hasOverride = true;
+        _overridePos = worldPos;
+        _overrideLookAt = lookAtTarget;
+    }
+
+    public void ClearCinematicOverride()
+    {
+        if (!_hasOverride) return;
+        _hasOverride = false;
+        if (target != null)
+        {
+            Vector3 fwd = target.forward;
+            fwd.y = 0f;
+            if (fwd.sqrMagnitude > 0.001f)
+            {
+                _yaw = Mathf.Atan2(fwd.x, fwd.z) * Mathf.Rad2Deg;
+                _yawInitialized = true;
+            }
+            _pitch = Mathf.Clamp(15f, minPitch, maxPitch);
+            SnapBehindTarget();
+        }
+    }
+
+    public void AddShake(float intensity, float duration)
+    {
+        _shakeIntensity = Mathf.Max(_shakeIntensity, intensity);
+        _shakeDuration = Mathf.Max(0.01f, duration);
+        _shakeTimeRemaining = Mathf.Max(_shakeTimeRemaining, duration);
+    }
+
+    public void TriggerCinematicFocus(float distanceOffset, float heightDelta, float duration)
+    {
+        _cinematicDistOffset = distanceOffset;
+        _cinematicHeightDelta = heightDelta;
+        _cinematicDuration = Mathf.Max(0.1f, duration);
+        _cinematicTimeRemaining = _cinematicDuration;
+    }
 
     void Start()
     {
         _currentDistance = defaultDistance;
 
-        if (target != null)
+        if (target != null && !_yawInitialized)
         {
-            Vector3 dir = transform.position - target.position;
-            _yaw = Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg;
+            Vector3 fwd = target.forward;
+            fwd.y = 0f;
+            if (fwd.sqrMagnitude > 0.001f)
+            {
+                _yaw = Mathf.Atan2(fwd.x, fwd.z) * Mathf.Rad2Deg;
+                _yawInitialized = true;
+            }
+            if (!_hasOverride) SnapBehindTarget();
         }
     }
 
     void LateUpdate()
     {
-        if (target == null) return;
+        if (_hasOverride)
+        {
+            transform.position = Vector3.Lerp(transform.position, _overridePos, Time.deltaTime * 5f);
+            transform.LookAt(_overrideLookAt);
+            return;
+        }
+
+        if (target == null || CutsceneManager.IsCutsceneActive) return;
 
         HandleInput();
         UpdateCameraPosition();
@@ -83,19 +183,26 @@ public class ThirdPersonCamera : MonoBehaviour
     {
         Quaternion rotation = Quaternion.Euler(_pitch, _yaw, 0f);
 
-        // Ponto de foco: posição do player + offset vertical
-        Vector3 focusPoint = target.position + Vector3.up * heightOffset;
+        float cinFactor = 0f;
+        if (_cinematicTimeRemaining > 0f)
+        {
+            _cinematicTimeRemaining -= Time.deltaTime;
+            float norm = Mathf.Clamp01(_cinematicTimeRemaining / Mathf.Max(0.01f, _cinematicDuration));
+            cinFactor = Mathf.Sin(norm * Mathf.PI);
+        }
 
-        // Posição desejada atrás do alvo
-        Vector3 desiredPos = focusPoint - rotation * Vector3.forward * _currentDistance;
+        Vector3 focusPoint = target.position + Vector3.up * (heightOffset + _cinematicHeightDelta * cinFactor);
+        float targetDist = Mathf.Clamp(_currentDistance + _cinematicDistOffset * cinFactor, minDistance * 0.6f, maxDistance * 1.6f);
 
-        // Colisão — não atravessa objetos (ignora terrain e player)
-        float adjustedDistance = _currentDistance;
+        Vector3 desiredPos = focusPoint - rotation * Vector3.forward * targetDist;
+
+        
+        float adjustedDistance = targetDist;
         Vector3 dirToCamera = desiredPos - focusPoint;
         if (Physics.Raycast(focusPoint, dirToCamera.normalized, out RaycastHit hit,
-            _currentDistance, collisionMask, QueryTriggerInteraction.Ignore))
+            targetDist, collisionMask, QueryTriggerInteraction.Ignore))
         {
-            // Ignora terreno e o próprio player
+            
             if (hit.collider.GetComponent<Terrain>() == null &&
                 (target == null || !hit.transform.IsChildOf(target)))
             {
@@ -106,8 +213,19 @@ public class ThirdPersonCamera : MonoBehaviour
 
         Vector3 finalPos = focusPoint - rotation * Vector3.forward * adjustedDistance;
 
-        // Follow suave
+        
         transform.position = Vector3.SmoothDamp(transform.position, finalPos, ref _smoothVelocity, positionSmoothing);
         transform.LookAt(focusPoint);
+
+        if (_shakeTimeRemaining > 0f)
+        {
+            _shakeTimeRemaining -= Time.deltaTime;
+            float decay = Mathf.Clamp01(_shakeTimeRemaining / Mathf.Max(0.01f, _shakeDuration));
+            transform.position += Random.insideUnitSphere * (_shakeIntensity * decay);
+            if (_shakeTimeRemaining <= 0f)
+            {
+                _shakeIntensity = 0f;
+            }
+        }
     }
 }

@@ -3,7 +3,27 @@ guid: 2de18071856484622a1029618cab423d
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Male_Accessory_Cos_IIV_Sys_White
+    second: {fileID: 2100000, guid: 17a5d12396f3d0a4ca8ca95c1fafafbe, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Male_Bottom_Cos_IIV_Sys_White
+    second: {fileID: 2100000, guid: 763145a71a44d3c40b183cb0814ad172, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Male_Hair_Cos_IIV_Sys_White
+    second: {fileID: 2100000, guid: d28a796009c2d5c4e95e162d76de3e53, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Male_Top_Cos_IIV_Sys_White
+    second: {fileID: 2100000, guid: 9e0bfdc2ffb8c3a4f8029395aa973f37, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
