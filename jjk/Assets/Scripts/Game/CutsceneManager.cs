@@ -168,7 +168,7 @@ public class CutsceneManager : MonoBehaviour
         {
             _overlayCanvas.SetActive(false);
         }
-        _cam?.ClearCinematicOverride();
+        if (_cam != null) _cam.ClearCinematicOverride();
         if (GameMusicPlayer.Instance != null) GameMusicPlayer.Instance.SetCutsceneDuck(false, 0.35f);
         Time.timeScale = restoreTimeScale <= 0f ? 1f : restoreTimeScale;
         IsPlaying = false;

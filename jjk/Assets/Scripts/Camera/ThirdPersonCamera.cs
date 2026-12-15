@@ -69,7 +69,7 @@ public class ThirdPersonCamera : MonoBehaviour
 
     public void SnapBehindTarget()
     {
-        if (target == null) return;
+        if (this == null || target == null) return;
         if (_currentDistance <= 0.1f) _currentDistance = defaultDistance;
         Quaternion rotation = Quaternion.Euler(_pitch, _yaw, 0f);
         Vector3 focusPoint = target.position + Vector3.up * heightOffset;
@@ -88,7 +88,7 @@ public class ThirdPersonCamera : MonoBehaviour
 
     public void ClearCinematicOverride()
     {
-        if (!_hasOverride) return;
+        if (this == null || !_hasOverride) return;
         _hasOverride = false;
         if (target != null)
         {
