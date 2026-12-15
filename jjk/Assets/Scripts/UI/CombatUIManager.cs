@@ -45,6 +45,7 @@ public class CombatUIManager : MonoBehaviour
     private Text _announcementText;
     private Text _sharedGapText;
     private GameObject _matchEndPanel;
+    private GameObject _pausePanel;
     private GameObject _controlsPanel;
     private Text[] _controlRows;
 
@@ -734,6 +735,42 @@ public class CombatUIManager : MonoBehaviour
             CreateHUDButton(_matchEndPanel.transform, "MainMenuButton", "MAIN MENU", new Vector2(95f, 0f), new Color(0.65f, 0.14f, 0.18f, 1f), font, () => battleManager.OnMainMenuClicked());
             _matchEndPanel.SetActive(false);
         }
+
+        if (_pausePanel == null)
+        {
+            Transform existingPause = transform.Find("PauseMenuPanel");
+            if (existingPause != null)
+            {
+                _pausePanel = existingPause.gameObject;
+            }
+            else
+            {
+                _pausePanel = new GameObject("PauseMenuPanel");
+                _pausePanel.transform.SetParent(transform, false);
+                RectTransform prt = _pausePanel.AddComponent<RectTransform>();
+                prt.anchorMin = new Vector2(0.5f, 0.5f);
+                prt.anchorMax = new Vector2(0.5f, 0.5f);
+                prt.pivot = new Vector2(0.5f, 0.5f);
+                prt.anchoredPosition = Vector2.zero;
+                prt.sizeDelta = new Vector2(340f, 290f);
+
+                Image pBg = _pausePanel.AddComponent<Image>();
+                pBg.color = new Color(0.04f, 0.05f, 0.11f, 0.94f);
+                Outline pOl = _pausePanel.AddComponent<Outline>();
+                pOl.effectColor = new Color(0.25f, 0.65f, 1f, 0.85f);
+                pOl.effectDistance = new Vector2(2f, -2f);
+
+                Text title = MakeBossText("PauseTitle", new Vector2(0.5f, 1f), new Vector2(0f, -24f), new Vector2(300f, 40f), 28, TextAnchor.MiddleCenter, Color.white, font);
+                title.transform.SetParent(_pausePanel.transform, false);
+                title.rectTransform.anchoredPosition = new Vector2(0f, -24f);
+                title.text = "PAUSED";
+
+                CreateHUDButton(_pausePanel.transform, "ResumeButton", "RESUME", new Vector2(0f, 30f), new Color(0.12f, 0.58f, 0.95f, 1f), font, () => battleManager.SetPaused(false));
+                CreateHUDButton(_pausePanel.transform, "PauseMainMenuButton", "MAIN MENU", new Vector2(0f, -35f), new Color(0.25f, 0.30f, 0.45f, 1f), font, () => battleManager.OnMainMenuClicked());
+                CreateHUDButton(_pausePanel.transform, "PauseQuitButton", "QUIT GAME", new Vector2(0f, -100f), new Color(0.65f, 0.14f, 0.18f, 1f), font, () => battleManager.OnQuitClicked());
+                _pausePanel.SetActive(false);
+            }
+        }
     }
 
     private static void CreateHUDButton(Transform parent, string name, string label, Vector2 pos, Color color, Font font, UnityEngine.Events.UnityAction onClick)
@@ -797,6 +834,11 @@ public class CombatUIManager : MonoBehaviour
             {
                 defeatBannerText.gameObject.SetActive(false);
             }
+        }
+        if (_pausePanel != null)
+        {
+            bool paused = battleManager.IsPaused;
+            if (_pausePanel.activeSelf != paused) _pausePanel.SetActive(paused);
         }
     }
 }

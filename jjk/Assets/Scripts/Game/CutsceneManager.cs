@@ -13,6 +13,7 @@ public class CutsceneManager : MonoBehaviour
 {
     public static CutsceneManager Instance { get; private set; }
     public static bool IsCutsceneActive => Instance != null && Instance.IsPlaying;
+    public static float LastEndedUnscaledTime { get; private set; }
 
     [Header("Playback Settings")]
     [SerializeField] private float skipGraceSeconds = 0.15f;
@@ -172,6 +173,7 @@ public class CutsceneManager : MonoBehaviour
         if (GameMusicPlayer.Instance != null) GameMusicPlayer.Instance.SetCutsceneDuck(false, 0.35f);
         Time.timeScale = restoreTimeScale <= 0f ? 1f : restoreTimeScale;
         IsPlaying = false;
+        LastEndedUnscaledTime = Time.unscaledTime;
         _skipRequested = false;
         _clipEnded = false;
     }

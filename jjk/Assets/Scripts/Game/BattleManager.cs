@@ -72,8 +72,10 @@ public class BattleManager : MonoBehaviour
     private string _announcementText = "";
     private string _matchWinnerName = "";
     private Coroutine _flowRoutine;
+    private bool _isPaused;
 
     public MatchState CurrentState => _state;
+    public bool IsPaused => _isPaused;
     public int CurrentRound => _currentRound;
     public int RoundsToWin => roundsToWin;
     public int GojoWins => _gojoWins;
@@ -203,7 +205,18 @@ public class BattleManager : MonoBehaviour
 
     void Update()
     {
-        if (_state != MatchState.Fighting) return;
+        if (CutsceneManager.IsCutsceneActive) return;
+
+        if (_state == MatchState.Fighting && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+        {
+            if (Time.unscaledTime - CutsceneManager.LastEndedUnscaledTime > 0.25f)
+            {
+                TogglePause();
+                return;
+            }
+        }
+
+        if (_isPaused || _state != MatchState.Fighting) return;
 
         _roundTimer = Mathf.Max(0f, _roundTimer - Time.deltaTime);
 
@@ -218,6 +231,7 @@ public class BattleManager : MonoBehaviour
 
     public void StartNewMatch(bool playBanner = true)
     {
+        SetPaused(false);
         _currentRound = 1;
         _gojoWins = 0;
         _sukunaWins = 0;
@@ -234,12 +248,50 @@ public class BattleManager : MonoBehaviour
 
     public void OnMainMenuClicked()
     {
+        _isPaused = false;
         CutsceneManager.Instance?.ForceStop();
         Time.timeScale = 1f;
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
         GameSessionData.SelectedCharacter = GameSessionData.FighterChoice.GojoSatoru;
         SceneManager.LoadScene(GameSessionData.SceneMainMenu);
+    }
+
+    public void TogglePause() => SetPaused(!_isPaused);
+
+    public void SetPaused(bool paused)
+    {
+        if (_isPaused == paused) return;
+        _isPaused = paused;
+        if (paused)
+        {
+            Time.timeScale = 0f;
+            SetCombatEnabled(false);
+            if (_cam != null) _cam.enabled = false;
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+        }
+        else
+        {
+            if (!CutsceneManager.IsCutsceneActive) Time.timeScale = 1f;
+            if (_cam != null) _cam.enabled = true;
+            if (_state == MatchState.Fighting)
+            {
+                SetCombatEnabled(true);
+                Cursor.lockState = CursorLockMode.Locked;
+                Cursor.visible = false;
+            }
+        }
+    }
+
+    public void OnQuitClicked()
+    {
+        Time.timeScale = 1f;
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+#else
+        Application.Quit();
+#endif
     }
 
     private IEnumerator BeginRoundRoutine(bool playBanner)
