@@ -39,19 +39,19 @@ public class MainMenuUI : MonoBehaviour
 
     private void BuildUI()
     {
-        // Translucent left-side gradient vignette so 3D Gojo & Sukuna showcase is prominently visible
-        GameObject bg = MakeRect(transform, "Background", new Vector2(0f, 0f), new Vector2(0.45f, 1f), Vector2.zero, Vector2.zero);
-        bg.AddComponent<Image>().color = new Color(0.03f, 0.04f, 0.09f, 0.72f);
+        // Full-screen dark atmospheric backdrop after removing the 3D showcase
+        GameObject bg = MakeRect(transform, "Background", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+        bg.AddComponent<Image>().color = new Color(0.03f, 0.04f, 0.09f, 1f);
 
         // Main Panel
         _mainPanel = MakeRect(transform, "MainPanel", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-        MakeLabel(_mainPanel.transform, "Title", "JUJUTSU KAISEN", 52, new Vector2(-420, 230), new Vector2(700, 80), new Color(0.25f, 0.85f, 1f, 1f));
-        MakeLabel(_mainPanel.transform, "Subtitle", "CURSED CLASH — GOJO vs SUKUNA", 20, new Vector2(-420, 175), new Vector2(650, 40), new Color(0.95f, 0.25f, 0.30f, 1f));
+        MakeLabel(_mainPanel.transform, "Title", "JUJUTSU KAISEN", 56, new Vector2(0, 230), new Vector2(760, 84), new Color(0.25f, 0.85f, 1f, 1f));
+        MakeLabel(_mainPanel.transform, "Subtitle", "CURSED CLASH — GOJO vs SUKUNA", 22, new Vector2(0, 170), new Vector2(700, 40), new Color(0.95f, 0.25f, 0.30f, 1f));
 
-        MakeButton(_mainPanel.transform, "PlayButton", "PLAY", new Vector2(-420, 60), new Vector2(320, 56), new Color(0.10f, 0.55f, 0.95f, 0.95f), OnPlayClicked);
-        MakeButton(_mainPanel.transform, "CharacterSelectButton", "CHARACTER SELECTION", new Vector2(-420, -15), new Vector2(320, 56), new Color(0.20f, 0.26f, 0.42f, 0.95f), OnCharacterSelectClicked);
-        MakeButton(_mainPanel.transform, "SettingsButton", "SETTINGS", new Vector2(-420, -90), new Vector2(320, 56), new Color(0.20f, 0.26f, 0.42f, 0.95f), OnSettingsClicked);
-        MakeButton(_mainPanel.transform, "QuitButton", "QUIT", new Vector2(-420, -165), new Vector2(320, 56), new Color(0.65f, 0.14f, 0.18f, 0.95f), OnQuitClicked);
+        MakeButton(_mainPanel.transform, "PlayButton", "PLAY", new Vector2(0, 60), new Vector2(340, 56), new Color(0.10f, 0.55f, 0.95f, 0.95f), OnPlayClicked);
+        MakeButton(_mainPanel.transform, "CharacterSelectButton", "CHARACTER SELECTION", new Vector2(0, -15), new Vector2(340, 56), new Color(0.20f, 0.26f, 0.42f, 0.95f), OnCharacterSelectClicked);
+        MakeButton(_mainPanel.transform, "SettingsButton", "SETTINGS", new Vector2(0, -90), new Vector2(340, 56), new Color(0.20f, 0.26f, 0.42f, 0.95f), OnSettingsClicked);
+        MakeButton(_mainPanel.transform, "QuitButton", "QUIT", new Vector2(0, -165), new Vector2(340, 56), new Color(0.65f, 0.14f, 0.18f, 0.95f), OnQuitClicked);
 
         // Settings Panel
         _settingsPanel = MakeRect(transform, "SettingsPanel", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(640, 540));
